@@ -1,0 +1,41 @@
+{
+  "version": "2026-12-13",
+  "source": "ctx-burn benchmarks (o200k_base, tools/list + initialize instructions)",
+  "default_heuristic": {
+    "stdio_tools": 8,
+    "stdio_tokens": 3200,
+    "remote_tools": 10,
+    "remote_tokens": 4200
+  },
+  "servers": [
+    { "pattern": "@sentry/mcp-server|sentry", "tools": 79, "tokens": 71484 },
+    { "pattern": "firecrawl", "tools": 39, "tokens": 41290 },
+    { "pattern": "mongodb-mcp-server|mongodb", "tools": 27, "tokens": 17986 },
+    { "pattern": "notion", "tools": 24, "tokens": 17500 },
+    { "pattern": "desktop-commander", "tools": 25, "tokens": 10323 },
+    { "pattern": "chrome-devtools", "tools": 37, "tokens": 8089 },
+    { "pattern": "supabase", "tools": 20, "tokens": 7850 },
+    { "pattern": "heroku", "tools": 35, "tokens": 7063 },
+    { "pattern": "stripe", "tools": 22, "tokens": 6800 },
+    { "pattern": "linear", "tools": 18, "tokens": 6100 },
+    { "pattern": "figma-developer-mcp", "tools": 2, "tokens": 953 },
+    { "pattern": "figma", "tools": 14, "tokens": 5620 },
+    { "pattern": "playwright", "tools": 25, "tokens": 4717 },
+    { "pattern": "server-github", "tools": 26, "tokens": 3548 },
+    { "pattern": "github", "tools": 42, "tokens": 16420 },
+    { "pattern": "filesystem", "tools": 14, "tokens": 2881 },
+    { "pattern": "\\bmemory\\b", "tools": 9, "tokens": 2448 },
+    { "pattern": "mcp-server-git\\b", "tools": 14, "tokens": 2256 },
+    { "pattern": "server-everything", "tools": 13, "tokens": 2137 },
+    { "pattern": "context7", "tools": 2, "tokens": 1699 },
+    { "pattern": "tavily", "tools": 5, "tokens": 1653 },
+    { "pattern": "\\bexa\\b|exa-mcp", "tools": 3, "tokens": 1500 },
+    { "pattern": "mcp-server-time", "tools": 3, "tokens": 1052 },
+    { "pattern": "sequential-thinking", "tools": 1, "tokens": 1004 },
+    { "pattern": "slack", "tools": 8, "tokens": 681 },
+    { "pattern": "puppeteer", "tools": 7, "tokens": 540 },
+    { "pattern": "\\bfetch\\b", "tools": 1, "tokens": 326 },
+    { "pattern": "brave-search", "tools": 2, "tokens": 319 },
+    { "pattern": "postgres|postgresql|sqlite", "tools": 6, "tokens": 1800 }
+  ]
+}
