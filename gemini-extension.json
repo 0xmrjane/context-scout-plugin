@@ -1,0 +1,29 @@
+{
+  "name": "context-scout",
+  "version": "1.2.0",
+  "description": "Offline-first, zero-MCP Turn-0 context auditor, 2D model & context-pressure router, command output hygiene, and smart session handoff extension.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -E -X utf8 \"${extensionPath}/hooks/gemini_hook.py\" session_start",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "BeforeAgent": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -E -X utf8 \"${extensionPath}/hooks/gemini_hook.py\" before_agent",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

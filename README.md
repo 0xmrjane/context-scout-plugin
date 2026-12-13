@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
-[![Google Antigravity](https://img.shields.io/badge/Google-Antigravity%20Plugin-4285F4.svg)](https://antigravity.google/)
+[![Multi-Host](https://img.shields.io/badge/Hosts-Antigravity%20%C2%B7%20Claude%20Code%20%C2%B7%20Gemini%20CLI-4285F4.svg)](#compatibility-matrix--ตารางการรองรับ-ai-agents)
 [![Offline-First](https://img.shields.io/badge/Offline--First-100%25%20Local-10B981.svg)](#security--privacy--ความปลอดภัยและความเป็นส่วนตัว)
 [![Zero-MCP](https://img.shields.io/badge/Zero--MCP-No%20Schema%20Tax-8B5CF6.svg)](#key-highlights--จุดเด่นของระบบ)
 
@@ -10,9 +10,20 @@
 
 ## Overview / ภาพรวม
 
-**Context-Scout** is an offline-first, zero-MCP plugin for **Google Antigravity** designed to genuinely reduce **Turn-0 token overhead**, **mid-session context window bloat**, and **model quota consumption**. It combines an Antigravity-native Turn-0 context auditor, a 2D model & context-pressure router, safe command output hygiene, and clean session handoffs into one lightweight package.
+**Context-Scout** is an offline-first, zero-MCP multi-host plugin for **Google Antigravity**, **Claude Code**, and **Gemini CLI** — plus a standalone Turn-0 CLI auditor for **Cursor, Codex, Windsurf, VS Code Copilot, and Cline**. It is designed to genuinely reduce **Turn-0 token overhead**, **mid-session context window bloat**, and **model quota consumption** by combining a Turn-0 auditor, 2D model & context-pressure router, safe command output hygiene, and clean session handoffs in one lightweight package.
 
-> **Context-Scout** คือปลั๊กอินแบบ Offline-First และ Zero-MCP สำหรับ **Google Antigravity** ที่ออกแบบมาเพื่อช่วยลดทั้ง **Turn-0 Token Overhead**, **ปัญหา Context Window บวมระหว่างแชต** และ **การใช้โควตาโมเดลเกินความจำเป็น** โดยรวมระบบตรวจสอบ Turn-0, การเลือกและส่งต่อโมเดลตามระดับงานและแรงดัน Context, ระบบย่อ Output คำสั่ง Shell อย่างปลอดภัย และการส่งต่องานข้ามแชตแบบสะอาดไว้ในปลั๊กอินเดียว
+> **Context-Scout** คือปลั๊กอินแบบ Offline-First และ Zero-MCP ที่รองรับหลายแพลตฟอร์ม ทั้ง **Google Antigravity**, **Claude Code** และ **Gemini CLI** รวมถึงโหมด Standalone CLI สำหรับ **Cursor, Codex, Windsurf, VS Code Copilot และ Cline** ออกแบบมาเพื่อช่วยลดทั้ง **Turn-0 Token Overhead**, **ปัญหา Context Window บวมระหว่างแชต** และ **การใช้โควตาโมเดลเกินความจำเป็น**
+
+---
+
+## Compatibility Matrix / ตารางการรองรับ AI Agents
+
+| AI Agent / Host | Lifecycle Hooks & Auto-Routing | Output Hygiene (`PreToolUse`) | Chat Commands (`scout: ...`) | Turn-0 CLI Audit & CI Gate |
+| :--- | :---: | :---: | :---: | :---: |
+| **Google Antigravity** | ✅ Full (`hooks.json`) | ✅ `run_command` | ✅ Zero-Token UI | ✅ Native + Cache |
+| **Claude Code** | ✅ Full (`.claude-plugin/`) | ✅ `Bash` | ✅ Zero-Token Block | ✅ Native |
+| **Gemini CLI** | ✅ `SessionStart` + `BeforeAgent` | ➖ Policy Rule | ✅ Inline | ✅ Native |
+| **Codex / Cursor / Windsurf / Copilot / Cline** | ➖ Standalone | ➖ | ➖ | ✅ Full (`cli.py --agent all`) |
 
 ---
 
@@ -94,10 +105,16 @@ flowchart TD
 
 ```text
 context-scout/
-├── plugin.json                            # Antigravity Plugin manifest (Zero-MCP)
-├── hooks.json                             # Lifecycle hooks: SessionStart, PreInvocation, PreToolUse, PostToolUse
+├── plugin.json                            # Google Antigravity Plugin manifest (Zero-MCP)
+├── hooks.json                             # Antigravity hooks: SessionStart, PreInvocation, PreToolUse, PostToolUse
+├── .claude-plugin/
+│   └── plugin.json                        # Claude Code Plugin manifest
+├── gemini-extension.json                  # Gemini CLI Extension manifest
 ├── hooks/
-│   └── hook_runner.py                     # Unified hook entrypoint (fail-open, <20ms fast path)
+│   ├── hooks.json                         # Claude Code hooks definition
+│   ├── hook_runner.py                     # Antigravity hook entrypoint (fail-open, <20ms)
+│   ├── claude_hook.py                     # Claude Code hook adapter
+│   └── gemini_hook.py                     # Gemini CLI hook adapter
 ├── skills/
 │   └── context-scout/
 │       ├── SKILL.md                       # Concise skill definition (low Turn-0 footprint)
@@ -130,7 +147,7 @@ context-scout/
 
 ## Installation & Setup / วิธีติดตั้งและเริ่มต้นใช้งาน
 
-### 1. Clone into Antigravity's Plugins directory / โคลนลงโฟลเดอร์ Plugins
+### A. Google Antigravity (Full Native Plugin)
 
 **Windows (PowerShell):**
 ```powershell
@@ -142,26 +159,38 @@ git clone https://github.com/0xmrjane/context-scout-plugin.git "$env:USERPROFILE
 git clone https://github.com/0xmrjane/context-scout-plugin.git ~/.gemini/config/plugins/context-scout
 ```
 
-### 2. Enable in `config.json` / ตรวจสอบการเปิดใช้งาน
-
-Antigravity auto-discovers plugins under `~/.gemini/config/plugins/`. You can also explicitly enable it in `~/.gemini/config/config.json`:
-
-```json
-{
-  "plugins": {
-    "context-scout": {
-      "enabled": true
-    }
-  }
-}
-```
-
-### 3. Open a New Conversation / เปิดแชตใหม่
-
-At session startup, the `SessionStart` hook renders a compact zero-token Turn-0 card inline:
+Optionally verify `"enabled": true` in `~/.gemini/config/config.json`, then open a new conversation:
 
 ```markdown
 > `🔥 context-scout` **Turn-0: 4,820 tok (2.4% of 200.0k)** · Rules 317 · Skills 3.7k · MCP 773 · **OK**
+```
+
+### B. Claude Code (Full Plugin with Hooks)
+
+```bash
+# Install directly via Claude Code CLI (or clone locally and pass --plugin-dir)
+git clone https://github.com/0xmrjane/context-scout-plugin.git ~/.claude/plugins/context-scout
+claude --plugin-dir ~/.claude/plugins/context-scout
+```
+
+- Uses `.claude-plugin/plugin.json` + `hooks/hooks.json` (`SessionStart`, `UserPromptSubmit`, `PreToolUse` on `Bash`, `PostToolUse` on `Agent|Task`).
+- Quick commands (`scout: status`, `scout: burn`, `scout: trim`) return directly via `decision: "block"` (**0 model tokens**).
+
+### C. Gemini CLI (Extension with Hooks)
+
+```bash
+gemini extensions install https://github.com/0xmrjane/context-scout-plugin
+```
+
+- Uses `gemini-extension.json` (`SessionStart` + `BeforeAgent`).
+
+### D. Cursor, Codex, Windsurf, VS Code Copilot & Cline (Standalone CLI)
+
+No host plugin required — clone anywhere and run the offline CLI directly:
+
+```bash
+git clone https://github.com/0xmrjane/context-scout-plugin.git ~/tools/context-scout
+python3 -E -X utf8 ~/tools/context-scout/skills/context-scout/scripts/cli.py . --agent all --trim
 ```
 
 ---

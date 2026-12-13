@@ -1,5 +1,5 @@
 {
   "name": "context-scout",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Offline-first, zero-MCP Turn-0 context auditor, 2D model & context-pressure router, command output hygiene, and smart session handoff plugin for Google Antigravity."
 }

@@ -1,0 +1,50 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -E -X utf8 \"${CLAUDE_PLUGIN_ROOT}/hooks/claude_hook.py\" session_start",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -E -X utf8 \"${CLAUDE_PLUGIN_ROOT}/hooks/claude_hook.py\" user_prompt",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -E -X utf8 \"${CLAUDE_PLUGIN_ROOT}/hooks/claude_hook.py\" pre_tool",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -E -X utf8 \"${CLAUDE_PLUGIN_ROOT}/hooks/claude_hook.py\" post_tool",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

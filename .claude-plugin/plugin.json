@@ -1,0 +1,12 @@
+{
+  "name": "context-scout",
+  "version": "1.2.0",
+  "description": "Offline-first, zero-MCP Turn-0 context auditor, 2D model & context-pressure router, command output hygiene, and smart session handoff plugin.",
+  "author": {
+    "name": "0xmrjane",
+    "url": "https://github.com/0xmrjane"
+  },
+  "repository": "https://github.com/0xmrjane/context-scout-plugin",
+  "license": "MIT",
+  "hooks": "./hooks/hooks.json"
+}

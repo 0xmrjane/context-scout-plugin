@@ -13,6 +13,8 @@ from pathlib import Path
 PLUGIN_ROOT = Path(__file__).resolve().parents[3]
 SCRIPTS_DIR = PLUGIN_ROOT / "skills" / "context-scout" / "scripts"
 HOOK_SCRIPT = PLUGIN_ROOT / "hooks" / "hook_runner.py"
+CLAUDE_HOOK = PLUGIN_ROOT / "hooks" / "claude_hook.py"
+GEMINI_HOOK = PLUGIN_ROOT / "hooks" / "gemini_hook.py"
 
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
@@ -221,6 +223,51 @@ class TestRouterAndHooks(unittest.TestCase):
         self.assertEqual(router.compact_command("pytest tests/")[0], "pytest tests/ -q --tb=short")
         self.assertIsNone(router.compact_command("pytest -v tests/")[0])
         self.assertIsNone(router.compact_command("git log; echo done")[0])
+
+    def test_claude_and_gemini_host_adapters(self) -> None:
+        env = dict(os.environ)
+        env["PLUGIN_DATA"] = self._td.name
+
+        # Claude Code: UserPromptSubmit quick command -> zero-token block/reason
+        c_cmd = {"prompt": "scout: status", "cwd": self._td.name}
+        res_c1 = subprocess.run(
+            [sys.executable, "-E", "-X", "utf8", str(CLAUDE_HOOK), "user_prompt"],
+            input=json.dumps(c_cmd),
+            text=True,
+            capture_output=True,
+            env=env,
+            check=True,
+        )
+        out_c1 = json.loads(res_c1.stdout)
+        self.assertEqual(out_c1["decision"], "block")
+        self.assertIn("context-scout", out_c1["reason"])
+
+        # Claude Code: PreToolUse Bash hygiene rewrite
+        c_bash = {"tool_name": "Bash", "tool_input": {"command": "git log"}}
+        res_c2 = subprocess.run(
+            [sys.executable, "-E", "-X", "utf8", str(CLAUDE_HOOK), "pre_tool"],
+            input=json.dumps(c_bash),
+            text=True,
+            capture_output=True,
+            env=env,
+            check=True,
+        )
+        out_c2 = json.loads(res_c2.stdout)
+        self.assertEqual(out_c2["hookSpecificOutput"]["updatedInput"]["command"], "git log -n 30 --oneline")
+
+        # Gemini CLI: BeforeAgent micro-hint
+        g_prompt = {"prompt": "refactor the auth module", "cwd": self._td.name}
+        res_g = subprocess.run(
+            [sys.executable, "-E", "-X", "utf8", str(GEMINI_HOOK), "before_agent"],
+            input=json.dumps(g_prompt),
+            text=True,
+            capture_output=True,
+            env=env,
+            check=True,
+        )
+        out_g = json.loads(res_g.stdout)
+        self.assertEqual(out_g["hookSpecificOutput"]["hookEventName"], "BeforeAgent")
+        self.assertIn("gemini-2.5-pro", out_g["hookSpecificOutput"]["additionalContext"])
 
 
 if __name__ == "__main__":
